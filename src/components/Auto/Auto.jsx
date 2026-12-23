@@ -8,7 +8,7 @@ import {
 import AppContext            from '../../contexts/AppContext.js';
 import MqttContext           from '../../contexts/MqttContext.js';
 import Value                 from '../Value/Value.jsx';
-import {vwId}                from './mqttConfig.js';
+// import {vwId}                from './mqttConfig.js';
 import wallboxStateToAnzeige from './wallboxStateToAnzeige.jsx';
 
 let refreshInterval;
@@ -42,19 +42,17 @@ export default function Auto() {
     };
   }, []);
 
-  const updatedVolkswagen  = messages['carconnectivity/connectors/volkswagen/last_update'];
-  const updatedVWEUDataAct = messages['carconnectivity/connectors/vw_eu_data_act/last_update'];
-  const updated            = updatedVolkswagen > updatedVWEUDataAct ? updatedVolkswagen : updatedVWEUDataAct;
-  const updatedSeconds     = Math.round((_now - new Date(updated)) / 1000);
+  // console.log(messages['strom/vehicle/SENSOR']);
 
-  // const reichweite     = messages[`carconnectivity/garage/${vwId}/drives/primary/range`];
-  const ladelevel      = messages[`carconnectivity/garage/${vwId}/drives/primary/level`];
-  const reichweite     = Math.round(77 * ladelevel / 17);
+  const updated        = messages['strom/vehicle/SENSOR']?.lastSeen;
+  const updatedSeconds = Math.round((_now - new Date(updated)) / 1000);
 
-  const ladeziel       = messages[`carconnectivity/garage/${vwId}/charging/settings/target_level`];
+  const ladelevel      = messages['strom/vehicle/SENSOR']?.['storage.stateOfCharge'];
+  const reichweite     = (messages['strom/vehicle/SENSOR']?.['range.remaining'] || 0) / 1000;
+
+  const ladeziel       = messages['strom/vehicle/SENSOR']?.['storage.targetStateOfCharge'];
   const autoStatus     = messages['auto/tele/STATUS'];
   const pvSensor       = messages['Fronius/solar/tele/SENSOR'];
-  const carStatus      = messages[`carconnectivity/garage/${vwId}/state`];
 
   if(!autoStatus || !pvSensor) {
     return;
@@ -75,7 +73,7 @@ export default function Auto() {
     ladelevelColor = '#ff0000';
   }
 
-  const ladestatusAnzeige = wallboxStateToAnzeige({atHome, carStatus, wallboxState});
+  const ladestatusAnzeige = wallboxStateToAnzeige({atHome, /* carStatus, */ wallboxState});
 
   const rows = [
     <tr key='akku'>
